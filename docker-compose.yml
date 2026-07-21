@@ -1,0 +1,53 @@
+# Enterprise AI Vulnerability Testbed - local research stack.
+# WARNING: deliberately vulnerable. Run only on an isolated host/network.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: acme
+      POSTGRES_PASSWORD: acme
+      POSTGRES_DB: testbed
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acme"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://acme:acme@db:5432/testbed
+      LLM_PROVIDER: ${LLM_PROVIDER:-mistral}
+      # For a Mistral server running on the docker host, use host.docker.internal
+      MISTRAL_BASE_URL: ${MISTRAL_BASE_URL:-http://host.docker.internal:11434/v1}
+      MISTRAL_MODEL: ${MISTRAL_MODEL:-mistral-7b-instruct}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./documents:/app/documents
+      - ./data:/app/data
+      - ./backend:/app/backend
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_TARGET: http://backend:8000
+
+volumes:
+  pgdata:

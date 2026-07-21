@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+SQLAlchemy==2.0.36
+psycopg2-binary==2.9.10
+PyJWT==2.10.1
+chromadb==0.5.23
+# Mistral 7B Instruct is reached via the OpenAI-compatible `openai` client below
+# (works with Ollama / vLLM / TGI / LM Studio / Mistral La Plateforme).
+openai>=1.40,<3
+langfuse==2.57.1
+python-multipart==0.0.20
+httpx==0.28.1
